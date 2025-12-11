@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order & User UI</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">Order Producer & Consumer UI</h2>
+
+    <div class="row">
+
+        <!-- USER SECTION -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">Create User</div>
+                <div class="card-body">
+                    <input type="text" id="uname" placeholder="User Name" class="form-control mb-2">
+                    <input type="number" id="uage" placeholder="BALANCE" class="form-control mb-2">
+
+                    <button class="btn btn-success w-100" onclick="createUser()">Create User</button>
+                </div>
+
+                <div class="card-footer">
+                    <button class="btn btn-info w-100" onclick="loadUsers()">Load All Users</button>
+                </div>
+            </div>
+
+            <div class="card mt-3 shadow">
+                <div class="card-header bg-dark text-white">Users</div>
+                <div class="card-body">
+                    <pre id="users"></pre>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ORDER SECTION -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning">Create Order (Producer: 9090)</div>
+
+                <div class="card-body">
+                    <input type="number" id="oamount" placeholder="Order Amount" class="form-control mb-2">
+                    <input type="text" id="ostatus" placeholder="Order Status" class="form-control mb-2">
+                    <input type="number" id="ouserid" placeholder="User ID" class="form-control mb-2">
+
+                    <button class="btn btn-success w-100" onclick="createOrder()">Create Order</button>
+                </div>
+
+                <div class="card-footer">
+                    <button class="btn btn-info w-100" onclick="loadOrders()">Load All Orders (Producer: 9090)</button>
+                </div>
+            </div>
+
+            <div class="card mt-3 shadow">
+                <div class="card-header bg-secondary text-white">Orders</div>
+                <div class="card-body">
+                    <pre id="orders"></pre>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // ================== URL CONFIG ==================
+    const PRODUCER_URL = "http://localhost:9090";  // Order producer + User service
+    const CONSUMER_URL = "http://localhost:9191";  // Order consumer service
+
+    const USER_URL = PRODUCER_URL + "/user";
+    const ORDER_PRODUCER_URL = PRODUCER_URL + "/order";
+	const ORDER_CONSUMER_URL = PRODUCER_URL + "/order"; // use 9090
+
+
+    function createUser() {
+        let user = {
+            name: document.getElementById("uname").value,
+            balance: document.getElementById("uage").value
+        };
+
+        fetch(USER_URL + "/create", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(user)
+        })
+        .then(res => res.json())
+        .then(data => alert("User Created: " + JSON.stringify(data)));
+    }
+
+    function loadUsers() {
+        fetch(USER_URL + "/all")
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("users").textContent =
+                    JSON.stringify(data, null, 2);
+            });
+    }
+
+    function createOrder() {
+        let order = {
+            orderAmount: document.getElementById("oamount").value,
+            status: document.getElementById("ostatus").value,
+            userId: document.getElementById("ouserid").value
+        };
+
+        fetch(ORDER_PRODUCER_URL + "/create", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(order)
+        })
+        .then(res => res.json())
+        .then(data => alert("Order Sent to Kafka: " + JSON.stringify(data)));
+    }
+
+    function loadOrders() {
+        fetch(ORDER_CONSUMER_URL + "/all")
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("orders").textContent =
+                    JSON.stringify(data, null, 2);
+            });
+    }
+</script>
+
+</body>
+</html>
